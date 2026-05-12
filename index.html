@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>রোল থেকে কেন্দ্র খুঁজুন — বাংলাদেশ ব্যাংক</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bb-red: #c0392b;
+    --bb-gold: #b8860b;
+    --bb-dark: #1a1a2e;
+    --bb-mid: #16213e;
+    --bb-accent: #e8d5a3;
+    --bb-light: #f5f0e8;
+    --bb-green: #27ae60;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bb-dark);
+    min-height: 100vh;
+    font-family: 'Noto Serif Bengali', serif;
+    color: var(--bb-light);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(192,57,43,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(184,134,11,0.1) 0%, transparent 50%);
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding-top: 20px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  .logo-ring {
+    width: 72px; height: 72px;
+    border: 3px solid var(--bb-gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 30px;
+    background: rgba(184,134,11,0.1);
+    box-shadow: 0 0 24px rgba(184,134,11,0.25);
+  }
+
+  h1 {
+    font-size: clamp(1.3rem, 4vw, 1.8rem);
+    font-weight: 700;
+    color: var(--bb-accent);
+    letter-spacing: 0.02em;
+    line-height: 1.4;
+  }
+
+  .subtitle {
+    font-size: 0.82rem;
+    color: rgba(232,213,163,0.6);
+    margin-top: 6px;
+    font-weight: 400;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--bb-red);
+    color: #fff;
+    font-size: 0.72rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-top: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  .card {
+    background: var(--bb-mid);
+    border: 1px solid rgba(184,134,11,0.3);
+    border-radius: 16px;
+    padding: 32px 28px;
+    width: 100%;
+    max-width: 520px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    animation: fadeUp 0.7s ease 0.2s both;
+  }
+
+  label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--bb-accent);
+    margin-bottom: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .input-wrap {
+    display: flex;
+    gap: 10px;
+  }
+
+  input[type="number"] {
+    flex: 1;
+    background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(184,134,11,0.4);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 1.2rem;
+    color: #fff;
+    font-family: 'Noto Serif Bengali', serif;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button { display: none; }
+  input[type="number"]:focus {
+    border-color: var(--bb-gold);
+    box-shadow: 0 0 0 3px rgba(184,134,11,0.15);
+  }
+
+  button {
+    background: var(--bb-red);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 22px;
+    font-size: 0.95rem;
+    font-family: 'Noto Serif Bengali', serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    white-space: nowrap;
+  }
+  button:hover { background: #a93226; }
+  button:active { transform: scale(0.97); }
+
+  .result {
+    margin-top: 24px;
+    border-radius: 12px;
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .result-header {
+    background: var(--bb-green);
+    padding: 10px 18px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .result-body {
+    background: rgba(39,174,96,0.08);
+    border: 1.5px solid rgba(39,174,96,0.35);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    padding: 20px 18px;
+  }
+
+  .center-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+
+  .info-row {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin-bottom: 6px;
+    font-size: 0.83rem;
+    color: rgba(232,213,163,0.85);
+  }
+  .info-label {
+    color: var(--bb-gold);
+    font-weight: 600;
+    min-width: 75px;
+    flex-shrink: 0;
+  }
+
+  .error {
+    background: rgba(192,57,43,0.12);
+    border: 1.5px solid rgba(192,57,43,0.4);
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 24px;
+    color: #e87c73;
+    font-size: 0.88rem;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .hidden { display: none; }
+
+  .divider {
+    border: none;
+    border-top: 1px solid rgba(184,134,11,0.2);
+    margin: 24px 0 18px;
+  }
+
+  .range-hint {
+    font-size: 0.75rem;
+    color: rgba(232,213,163,0.45);
+    text-align: center;
+  }
+
+  .exam-info {
+    font-size: 0.75rem;
+    background: rgba(184,134,11,0.08);
+    border: 1px solid rgba(184,134,11,0.2);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-top: 24px;
+    color: rgba(232,213,163,0.7);
+    line-height: 1.7;
+    animation: fadeUp 0.7s ease 0.4s both;
+    width: 100%;
+    max-width: 520px;
+  }
+  .exam-info strong { color: var(--bb-accent); }
+
+  .map-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 14px;
+    background: #1a73e8;
+    color: #fff;
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-family: 'Noto Serif Bengali', serif;
+    font-weight: 600;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.02em;
+  }
+  .map-btn:hover { background: #1558c0; }
+  .map-btn:active { transform: scale(0.97); }
+  .map-btn svg { flex-shrink: 0; }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-ring">🏦</div>
+  <h1>বাংলাদেশ ব্যাংক<br>রোল → কেন্দ্র অনুসন্ধান</h1>
+  <p class="subtitle">Senior Officer (General) • Job ID-25101</p>
+  <span class="badge">MCQ পরীক্ষা • ১৫ মে ২০২৬</span>
+</header>
+
+<div class="card">
+  <label for="rollInput">আপনার রোল নম্বর লিখুন</label>
+  <div class="input-wrap">
+    <input type="number" id="rollInput" placeholder="যেমন: 142000" min="100001" max="254405"
+           oninput="autoFind()" onkeydown="if(event.key==='Enter') findCenter()">
+    <button onclick="findCenter()">খুঁজুন</button>
+  </div>
+
+  <div id="result" class="result hidden"></div>
+  <div id="error" class="error hidden">
+    <span style="font-size:1.3rem">⚠️</span>
+    <span id="errorMsg"></span>
+  </div>
+
+  <hr class="divider">
+  <p class="range-hint">রোল পরিসীমা: ১০০০০১ — ২৫৪৪০৫ &nbsp;|&nbsp; মোট প্রার্থী: ১,২৭,১৮২</p>
+</div>
+
+<div class="exam-info">
+  📋 <strong>পরীক্ষার তারিখ:</strong> ১৫/০৫/২০২৬ (বৃহস্পতিবার)<br>
+  ⏰ <strong>সময়:</strong> সকাল ১০:০০টা – ১১:০০টা<br>
+  📍 <strong>কেন্দ্র:</strong> ঢাকার ৩৬টি কেন্দ্রে<br>
+  ✅ <strong>প্রবেশপত্র ছাড়া পরীক্ষায় অংশগ্রহণ করা যাবে না।</strong>
+</div>
+
+<script>
+const centers = [
+  { sl:1,  name:"Shamsul Hoque Khan School and College (School Campus)",      address:"Paradogar, Matuail, Demra, Dhaka-1362",                              start:100001, end:111655, map:"https://maps.google.com/?q=Shamsul+Hoque+Khan+School+and+College+Demra+Dhaka" },
+  { sl:2,  name:"Shamsul Hoque Khan School and College (College Campus)",     address:"Paradogar, Matuail, Demra, Dhaka-1362",                              start:111657, end:114575, map:"https://maps.google.com/?q=Shamsul+Hoque+Khan+School+and+College+Demra+Dhaka" },
+  { sl:3,  name:"A. K. School & College (Main Campus)",                       address:"Dania, Jatrabari, Dhaka-1236",                                       start:114577, end:118450, map:"https://maps.google.com/?q=AK+School+and+College+Dania+Jatrabari+Dhaka" },
+  { sl:4,  name:"A. K. School & College (New Campus)",                        address:"Dania, Jatrabari, Dhaka-1236",                                       start:118451, end:120618, map:"https://maps.google.com/?q=AK+School+and+College+Dania+Jatrabari+Dhaka" },
+  { sl:5,  name:"Barnamala Adarsha High School and College",                  address:"Dania, Jatrabari, Dhaka-1236",                                       start:120619, end:124846, map:"https://maps.google.com/?q=Barnamala+Adarsha+High+School+Dania+Jatrabari+Dhaka" },
+  { sl:6,  name:"Dania College",                                              address:"Dania, Jatrabari, Dhaka-1236",                                       start:124847, end:132865, map:"https://maps.google.com/?q=Dania+College+Jatrabari+Dhaka" },
+  { sl:7,  name:"Dr. Mahbubur Rahman Molla College",                         address:"Matuail, Demra Road, Jatrabari, Dhaka-1362",                         start:132866, end:142567, map:"https://maps.google.com/?q=Dr+Mahbubur+Rahman+Molla+College+Jatrabari+Dhaka" },
+  { sl:8,  name:"Jatrabari Ideal School & College",                           address:"Jatrabari, Dhaka-1204",                                              start:142569, end:146199, map:"https://maps.google.com/?q=Jatrabari+Ideal+School+College+Dhaka" },
+  { sl:9,  name:"Ahmed Bawany Academy School & College",                      address:"3-5, K P Ghosh Street, Armanitola, Babubazar, Dhaka-1100",           start:146200, end:151043, map:"https://maps.google.com/?q=Ahmed+Bawany+Academy+School+College+Armanitola+Dhaka" },
+  { sl:10, name:"Armanitola Government High School",                          address:"Armanitola, Dhaka-1100",                                             start:151044, end:154089, map:"https://maps.google.com/?q=Armanitola+Government+High+School+Dhaka" },
+  { sl:11, name:"Fazlul Haque Mohila College",                                address:"12, Akashay Das Lane, Gandaria, Dhaka-1204",                         start:154090, end:157711, map:"https://maps.google.com/?q=Fazlul+Haque+Mohila+College+Gandaria+Dhaka" },
+  { sl:12, name:"Kabi Nazrul Govt. College",                                  address:"1 No, Municipality Street, Dhaka",                                   start:157712, end:161356, map:"https://maps.google.com/?q=Kabi+Nazrul+Government+College+Dhaka" },
+  { sl:13, name:"Motijheel Model School and College (Motijheel Branch)",      address:"Motijheel, Dhaka-1000",                                              start:161357, end:168684, map:"https://maps.google.com/?q=Motijheel+Model+School+College+Dhaka" },
+  { sl:14, name:"Central Womens College",                                     address:"13/2, Abhay Das Ln, Dhaka 1203",                                     start:168686, end:171960, map:"https://maps.google.com/?q=Central+Women+College+Dhaka" },
+  { sl:15, name:"Ali Ahmed School & College",                                 address:"South Goran, Khilgaon, Dhaka-1219",                                  start:171961, end:174998, map:"https://maps.google.com/?q=Ali+Ahmed+School+College+Khilgaon+Dhaka" },
+  { sl:16, name:"Khilgaon Govt. High School",                                 address:"Khilgaon, Dhaka-1219",                                               start:175000, end:178012, map:"https://maps.google.com/?q=Khilgaon+Government+High+School+Dhaka" },
+  { sl:17, name:"Khilgaon Model College",                                     address:"Block-C, 721/1, Khilgaon, Chowrasta, Dhaka 1219",                   start:178013, end:182203, map:"https://maps.google.com/?q=Khilgaon+Model+College+Dhaka" },
+  { sl:18, name:"Sabujbagh Government College",                               address:"70/3 South Basabo (Near Balur Mat), Sabujbagh, Dhaka-1214",          start:182204, end:185844, map:"https://maps.google.com/?q=Sabujbagh+Government+College+Dhaka" },
+  { sl:19, name:"Kadamtala Purba Basabo School & College",                    address:"Basabo, Dhaka-1214",                                                  start:185846, end:190179, map:"https://maps.google.com/?q=Kadamtala+Purba+Basabo+School+College+Dhaka" },
+  { sl:20, name:"Mirpur Bangla School and College (Boys Section)",            address:"Section 11, Pallabi, Dhaka-1216",                                    start:190180, end:194397, map:"https://maps.google.com/?q=Mirpur+Bangla+School+College+Pallabi+Dhaka" },
+  { sl:21, name:"Mirpur Girls Ideal College",                                 address:"Mirpur-10, Dhaka-1216",                                              start:194398, end:198694, map:"https://maps.google.com/?q=Mirpur+Girls+Ideal+College+Dhaka" },
+  { sl:22, name:"Govt. Rupnagar Model School & College",                      address:"Road No-16, Rupnagar R/A Mirpur, Dhaka-1216",                        start:198695, end:201701, map:"https://maps.google.com/?q=Rupnagar+Model+School+College+Mirpur+Dhaka" },
+  { sl:23, name:"Sher-E-Bangla Nagar Govt. Boys High School",                address:"Sher-E-Bangla Nagar, Dhaka-1207",                                    start:201702, end:205261, map:"https://maps.google.com/?q=Sher-E-Bangla+Nagar+Government+Boys+High+School+Dhaka" },
+  { sl:24, name:"Sher-E-Bangla Nagar Govt. Girls High School",               address:"Sher-E-Bangla Nagar, Dhaka-1100",                                    start:205262, end:208928, map:"https://maps.google.com/?q=Sher-E-Bangla+Nagar+Government+Girls+High+School+Dhaka" },
+  { sl:25, name:"Mogbazar Girls High School",                                 address:"52, Siddheswari, Ramna, Dhaka-1217",                                 start:208929, end:212330, map:"https://maps.google.com/?q=Mogbazar+Girls+High+School+Dhaka" },
+  { sl:26, name:"Siddheswari College",                                        address:"25, Shahid Shangbadik Selina Parveen Sarak, Moghbazar, Dhaka-1217",  start:212331, end:217182, map:"https://maps.google.com/?q=Siddheswari+College+Moghbazar+Dhaka" },
+  { sl:27, name:"Siddheswari Girls' College",                                 address:"148, New Baily Rd, Dhaka-1000",                                      start:217183, end:221776, map:"https://maps.google.com/?q=Siddheswari+Girls+College+New+Bailey+Road+Dhaka" },
+  { sl:28, name:"Govt. Science College",                                      address:"446, Tejgaon Shilpa Alaka, Dhaka-1208",                              start:221777, end:226047, map:"https://maps.google.com/?q=Government+Science+College+Tejgaon+Dhaka" },
+  { sl:29, name:"Tejgaon Adarsha School & College",                           address:"446 Bir Uttam Mir Shawkat Sarak, Dhaka 1208",                        start:226049, end:229685, map:"https://maps.google.com/?q=Tejgaon+Adarsha+School+College+Dhaka" },
+  { sl:30, name:"Dhanmondi Govt. Boys High School",                           address:"27 Mirpur Rd, Dhaka-1207",                                           start:229686, end:233093, map:"https://maps.google.com/?q=Dhanmondi+Government+Boys+High+School+Dhaka" },
+  { sl:31, name:"Mohammadpur Kendriya College",                               address:"312/3, Noorjahan Road, Mohammadpur, Dhaka-1207",                     start:233094, end:237353, map:"https://maps.google.com/?q=Mohammadpur+Kendriya+College+Dhaka" },
+  { sl:32, name:"Lalmatia Girls' High School & College",                      address:"9/15 Block # D, Lalmatia, Mohammadpur, Dhaka-1207",                  start:237354, end:240388, map:"https://maps.google.com/?q=Lalmatia+Girls+High+School+College+Dhaka" },
+  { sl:33, name:"Anandamoyee Girls' High School",                             address:"17/18 Kazimuddin Siddiqui Lane, Armanitola, Dhaka-1100",             start:240389, end:243796, map:"https://maps.google.com/?q=Anandamoyee+Girls+High+School+Armanitola+Dhaka" },
+  { sl:34, name:"Anwara Begum Muslim Girls High School And College",          address:"13 Nazimuddin Road, Dhaka-1100",                                     start:243797, end:246821, map:"https://maps.google.com/?q=Anwara+Begum+Muslim+Girls+High+School+Nazimuddin+Road+Dhaka" },
+  { sl:35, name:"Shaikh Borhanuddin Post Graduate College",                   address:"62, Nazimuddin Road, Dhaka-1100",                                    start:246822, end:249877, map:"https://maps.google.com/?q=Shaikh+Borhanuddin+Post+Graduate+College+Nazimuddin+Road+Dhaka" },
+  { sl:36, name:"Azimpur Govt. Girls School & College",                       address:"Azimpur, Dhaka-1205",                                                start:249879, end:254405, map:"https://maps.google.com/?q=Azimpur+Government+Girls+School+College+Dhaka" },
+];
+
+function findByRoll(roll) {
+  return centers.find(c => roll >= c.start && roll <= c.end) || null;
+}
+
+function autoFind() {
+  const val = parseInt(document.getElementById('rollInput').value);
+  if (val >= 100001 && val <= 254405) findCenter(false);
+  else {
+    document.getElementById('result').classList.add('hidden');
+    document.getElementById('error').classList.add('hidden');
+  }
+}
+
+function findCenter(showError = true) {
+  const input = document.getElementById('rollInput').value.trim();
+  const resultEl = document.getElementById('result');
+  const errorEl = document.getElementById('error');
+  const errorMsg = document.getElementById('errorMsg');
+
+  resultEl.classList.add('hidden');
+  errorEl.classList.add('hidden');
+
+  if (!input) {
+    if (showError) { errorMsg.textContent = 'রোল নম্বর খালি রাখবেন না।'; errorEl.classList.remove('hidden'); }
+    return;
+  }
+
+  const roll = parseInt(input);
+  if (isNaN(roll)) {
+    errorMsg.textContent = 'সঠিক রোল নম্বর দিন।';
+    errorEl.classList.remove('hidden');
+    return;
+  }
+
+  const center = findByRoll(roll);
+  if (!center) {
+    errorMsg.innerHTML = `রোল <strong>${roll}</strong> এই পরীক্ষার তালিকায় পাওয়া যায়নি।<br>সঠিক রোল নম্বর আছে কিনা যাচাই করুন।`;
+    errorEl.classList.remove('hidden');
+    return;
+  }
+
+  resultEl.innerHTML = `
+    <div class="result-header">✅ কেন্দ্র পাওয়া গেছে — রোল নং ${roll}</div>
+    <div class="result-body">
+      <div class="center-name">${center.name}</div>
+      <div class="info-row"><span class="info-label">📍 ঠিকানা:</span><span>${center.address}</span></div>
+      <div class="info-row"><span class="info-label">🔢 রোল পরিসর:</span><span>${center.start.toLocaleString('en')} – ${center.end.toLocaleString('en')}</span></div>
+      <div class="info-row"><span class="info-label">📋 কেন্দ্র নং:</span><span>${center.sl}</span></div>
+      <a class="map-btn" href="${center.map}" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        Google Maps-এ দেখুন
+      </a>
+    </div>
+  `;
+  resultEl.classList.remove('hidden');
+}
+
+document.getElementById('rollInput').focus();
+</script>
+</body>
+</html>
